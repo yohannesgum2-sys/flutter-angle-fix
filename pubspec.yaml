@@ -1,0 +1,23 @@
+name: pocket_modeler
+description: Draw, extrude, and export 3D objects on Android with Flutter ANGLE.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  flutter:
+    sdk: flutter
+  file_picker: ^8.3.7
+  flutter_angle:
+    path: third_party/flutter_angle
+  vector_math: ^2.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

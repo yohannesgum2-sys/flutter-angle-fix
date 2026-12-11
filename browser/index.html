@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pocket Modeler · Browser Preview</title>
+  <link rel="stylesheet" href="preview.css">
+  <script defer src="mesh.dart.js"></script>
+  <script defer src="preview.js"></script>
+</head>
+<body>
+  <header>
+    <p class="eyebrow">POCKET MODELER · BROWSER PREVIEW</p>
+    <h1>Draw it. Make it solid.</h1>
+    <p>Turn a quick sketch into a 3D object you can open in Blender.</p>
+  </header>
+
+  <main>
+    <section class="workspace" aria-labelledby="sketch-title">
+      <h2 id="sketch-title"><span>1</span> Sketch</h2>
+      <p id="sketch-hint">Draw one outline with a finger or mouse. Lift to close it.</p>
+      <div class="tray">
+        <canvas id="sketch" width="640" height="640" aria-label="Sketch canvas" aria-describedby="sketch-hint"></canvas>
+        <div id="sketch-empty" class="surface-label" aria-hidden="true">Draw here</div>
+      </div>
+      <p id="sketch-status" class="status" role="status"></p>
+      <div class="buttons">
+        <button id="sample" type="button" disabled>Try a sample</button>
+        <button id="clear" type="button" disabled>Clear</button>
+        <button id="extrude" type="button" class="primary" disabled>Extrude sketch</button>
+      </div>
+    </section>
+
+    <section id="model" class="workspace" aria-labelledby="model-title">
+      <h2 id="model-title"><span>2</span> 3D model</h2>
+      <p id="model-hint">Drag to orbit. Pinch or scroll to zoom.</p>
+      <div class="tray">
+        <canvas id="viewport" width="640" height="640" tabindex="0" aria-label="3D preview. Arrow keys orbit; plus and minus zoom." aria-describedby="model-hint"></canvas>
+        <div id="model-empty" class="surface-label" aria-hidden="true">Your model will appear here</div>
+      </div>
+      <p id="model-status" class="status" role="status"></p>
+      <div class="depth-control">
+        <label for="depth">Depth</label>
+        <input id="depth" type="range" min="0.1" max="2.4" step="0.05" value="0.65" disabled>
+        <output id="depth-value" for="depth">0.65</output>
+      </div>
+      <div class="buttons">
+        <button id="reset" type="button" disabled>Reset view</button>
+        <button id="export" type="button" class="primary" disabled>Download OBJ</button>
+      </div>
+    </section>
+  </main>
+  <noscript><p>Pocket Modeler needs JavaScript to build the model.</p></noscript>
+</body>
+</html>

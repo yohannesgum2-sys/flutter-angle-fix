@@ -1,0 +1,132 @@
+diff --git a/flutter_angle/android/src/main/java/org/fluttergl/flutter_angle/FlutterAnglePlugin.java b/flutter_angle/android/src/main/java/org/fluttergl/flutter_angle/FlutterAnglePlugin.java
+--- a/flutter_angle/android/src/main/java/org/fluttergl/flutter_angle/FlutterAnglePlugin.java
++++ b/flutter_angle/android/src/main/java/org/fluttergl/flutter_angle/FlutterAnglePlugin.java
+@@ -157,15 +157,18 @@
+   private Map<Long, FlutterGLTexture> flutterTextureMap;
+   private static final String TAG = "FlutterAnglePlugin";
+ 
+-  // Load ANGLE native libraries (used by ANGLE methods)
+-  static {
++  private static final boolean ANGLE_LIBRARIES_LOADED = loadAngleLibraries();
++
++  private static boolean loadAngleLibraries() {
+     try {
+       System.loadLibrary("EGL_angle");
+       System.loadLibrary("GLESv2_angle");
+       System.loadLibrary("angle_android_graphic_jni");
+       Log.i(TAG, "Native ANGLE libraries loaded successfully");
++      return true;
+     } catch (UnsatisfiedLinkError e) {
+-      Log.e(TAG, "Failed to load native ANGLE libraries", e);
++      Log.w(TAG, "Failed to load native ANGLE libraries", e);
++      return false;
+     }
+   }
+ 
+@@ -233,7 +236,7 @@
+     response.put("context", openGLManager.getEGLContext().getNativeHandle());
+     response.put("eglConfigId", openGLManager.getConfigId());
+     response.put("dummySurface", dummySurface);
+-    response.put("forceOpengl", !AngleCheck.isAllowed(this.context));
++    response.put("forceOpengl", true);
+     result.success(response);
+   }
+ 
+@@ -305,16 +308,27 @@
+ 
+   // ANGLE (plugin2) methods: renamed with 'Angle'
+   private void initOpenGLAngleImplementation(MethodChannel.Result result) {
+-    // Plugin2: using native ANGLE functions
+-    if (!init()) {
+-      String error = getError();
+-      Log.e(TAG, "ANGLE init failed: " + error);
+-      result.error("OpenGL Init Error", error, null);
++    if (!ANGLE_LIBRARIES_LOADED) {
++      Log.w(TAG, "ANGLE native libraries are unavailable, falling back to standard OpenGL");
++      initOpenGLImplementation(result);
++      return;
++    }
++
++    try {
++      if (!init()) {
++        String error = getError();
++        Log.e(TAG, "ANGLE init failed: " + error);
++        result.error("OpenGL Init Error", error, null);
++        return;
++      }
++    } catch (UnsatisfiedLinkError e) {
++      Log.w(TAG, "ANGLE JNI is unavailable, falling back to standard OpenGL", e);
++      initOpenGLImplementation(result);
+       return;
+     }
+ 
+     Map<String, Object> response = new HashMap<>();
+-    response.put("forceOpengl", !AngleCheck.isAllowed(this.context));
++    response.put("forceOpengl", false);
+     result.success(response);
+ 
+     Log.i(TAG, "ANGLE OpenGL initialized successfully");
+@@ -382,6 +396,10 @@
+     }
+     flutterTextureMap.clear();
+ 
++    if (!ANGLE_LIBRARIES_LOADED) {
++      return;
++    }
++
+     try {
+       // Deinitialize native ANGLE resources
+       deinit();
+diff --git a/flutter_angle/lib/desktop/angle.dart b/flutter_angle/lib/desktop/angle.dart
+--- a/flutter_angle/lib/desktop/angle.dart
++++ b/flutter_angle/lib/desktop/angle.dart
+@@ -123,20 +123,31 @@
+     // Initialize native part of he plugin
+-    late final dynamic result;
++    Map<String, dynamic>? result;
+     if (Platform.isAndroid && _useAngle) {
+-      result = await _channel.invokeMethod('initOpenGLAngle');
+-      _useAngle = result['forceOpengl'] == null?_useAngle:!result['forceOpengl'];
+-      angleConsole.info("Force Opengl: ${result['forceOpengl']}");
++      result = await _channel.invokeMapMethod<String, dynamic>('initOpenGLAngle');
++      _useAngle = result?['forceOpengl'] != true;
+     }
+     else {
+       _useAngle = false;
+-      result = await _channel.invokeMethod('initOpenGL');
++      result = await _channel.invokeMapMethod<String, dynamic>('initOpenGL');
+ 
+       if(_isApple){
+-        _isApple = result['isSimulator'] == null?_isApple:!result['isSimulator'];
+-      }
+-    }
+-
+-    _libEGL = EGL(useAngle: _useAngle);
++        _isApple = result?['isSimulator'] != true;
++      }
++    }
++
++    try {
++      _libEGL = EGL(useAngle: _useAngle);
++    } on ArgumentError {
++      if (!(Platform.isAndroid && _useAngle)) {
++        rethrow;
++      }
++
++      angleConsole.warning('ANGLE native libraries are missing on Android, using standard OpenGL instead.');
++      // The ANGLE init response does not include a system EGL context or surface.
++      result = await _channel.invokeMapMethod<String, dynamic>('initOpenGL');
++      _useAngle = false;
++      _libEGL = EGL(useAngle: false);
++    }
+     angleConsole.info(result);
+ 
+     if (result == null) {
+@@ -171,6 +182,6 @@
+     /// In case the plugin returns its selected EGL config we use it.
+     /// Finally this should be how all platforms behave. Till all platforms
+     /// support this we leave this check here
+-    final eglConfigId = (result is Map && result.containsKey('eglConfigId'))? result['eglConfigId'] as int?: null;
++    final eglConfigId = result['eglConfigId'] as int?;
+     if (eglConfigId != null) {
+       eglAttributes = {EglConfigAttribute.configId: eglConfigId,};

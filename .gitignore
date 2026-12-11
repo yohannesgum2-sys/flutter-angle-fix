@@ -1,0 +1,17 @@
+.dart_tool/
+.flutter-plugins-dependencies
+.idea/
+*.iml
+build/
+coverage/
+/browser/mesh.dart.js.deps
+android/.gradle/
+android/.kotlin/
+.cxx/
+local.properties
+GeneratedPluginRegistrant.java
+*.jks
+*.keystore
+.env
+.env.*
+/third_party/flutter_angle/android/src/release/jniLibs/*/libangle_android_graphic_jni.so
