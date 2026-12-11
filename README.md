@@ -8,6 +8,14 @@ Clone or download this repo and open `browser/index.html` in Edge or Chrome. The
 
 Click **Extrude sketch**, drag to look around the model, and use the **Depth** slider to make it thicker or thinner. **Download OBJ** saves a file Blender can open via **File → Import → Wavefront (.obj)**.
 
+If you prefer a localhost link and have Python installed, run this from the repo folder:
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1 --directory browser
+```
+
+Then open [http://127.0.0.1:8000/](http://127.0.0.1:8000/).
+
 It's a small prototype: one closed outline at a time. Concave shapes work, and the app will tell you if your outline crosses itself.
 
 ## Run the Android app
