@@ -129,7 +129,7 @@ class SketchMesh {
     if (!depth.isFinite || depth <= 0) {
       throw ArgumentError.value(depth, 'depth', 'Must be finite and positive');
     }
-    final out = StringBuffer('# Flutter Angle Fix\no Sketch\ns off\n');
+    final out = StringBuffer('# Pocket Modeler\no Sketch\ns off\n');
     for (var i = 0; i < vertexCount; i++) {
       final p = _vertex(i);
       out.writeln('v ${p.x} ${p.y} ${p.z * depth}');

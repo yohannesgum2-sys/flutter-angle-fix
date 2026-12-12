@@ -1372,7 +1372,7 @@ s={vertices:q.a4(),toObj:A.cL(new A.bA(q))}
 return s}catch(l){s=A.d_(l)
 if(s instanceof A.w){p=s
 return{error:p.a}}else throw l}},
-eF(){v.G.flutterAngleFix={createMesh:A.cL(A.es()),maxPoints:512,vertexShader:"#version 300 es\nlayout(location = 0) in vec3 aPosition;\nlayout(location = 1) in vec3 aNormal;\nuniform mat4 uMvp;\nuniform float uDepth;\nout vec3 vNormal;\n\nvoid main() {\n  vNormal = aNormal;\n  gl_Position = uMvp * vec4(aPosition.xy, aPosition.z * uDepth, 1.0);\n}\n",fragmentShader:"#version 300 es\nprecision highp float;\nin vec3 vNormal;\nout vec4 color;\n\nvoid main() {\n  vec3 normal = normalize(vNormal);\n  float key = max(dot(normal, normalize(vec3(0.55, 0.85, 1.0))), 0.0);\n  float fill = max(dot(normal, normalize(vec3(-0.8, -0.3, -0.5))), 0.0);\n  color = vec4(vec3(0.27, 0.93, 0.68) * (0.32 + key * 0.66 + fill * 0.22), 1.0);\n}\n"}},
+eF(){v.G.pocketModeler={createMesh:A.cL(A.es()),maxPoints:512,vertexShader:"#version 300 es\nlayout(location = 0) in vec3 aPosition;\nlayout(location = 1) in vec3 aNormal;\nuniform mat4 uMvp;\nuniform float uDepth;\nout vec3 vNormal;\n\nvoid main() {\n  vNormal = aNormal;\n  gl_Position = uMvp * vec4(aPosition.xy, aPosition.z * uDepth, 1.0);\n}\n",fragmentShader:"#version 300 es\nprecision highp float;\nin vec3 vNormal;\nout vec4 color;\n\nvoid main() {\n  vec3 normal = normalize(vNormal);\n  float key = max(dot(normal, normalize(vec3(0.55, 0.85, 1.0))), 0.0);\n  float fill = max(dot(normal, normalize(vec3(-0.8, -0.3, -0.5))), 0.0);\n  color = vec4(vec3(0.27, 0.93, 0.68) * (0.32 + key * 0.66 + fill * 0.22), 1.0);\n}\n"}},
 bA:function bA(a){this.a=a},
 dw(a2){var t,s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1=a2.length
 if(a1<3)throw A.a(B.t)
@@ -2077,7 +2077,7 @@ if(!(a1>=0&&a1<a5))return A.c(a6,a1)
 a6[a1]=b}}return a6},
 a3(a){var t,s,r,q,p,o,n
 if(!isFinite(a)||a<=0)throw A.a(A.df(a,"depth","Must be finite and positive"))
-for(t=this.a.length*2,s=0,r="# Flutter Angle Fix\no Sketch\ns off\n";s<t;++s){q=this.F(s)
+for(t=this.a.length*2,s=0,r="# Pocket Modeler\no Sketch\ns off\n";s<t;++s){q=this.F(s)
 r+="v "+A.f(q.a)+" "+A.f(q.b)+" "+A.f(q.c*a)+"\n"}for(t=this.b,p=t.length,o=0;o<p;++o,r=n){n=t[o]
 n=r+("f "+(n.a+1)+" "+(n.b+1)+" "+(n.c+1)+"\n")}return r.charCodeAt(0)==0?r:r}}
 A.bB.prototype={

@@ -8,15 +8,15 @@ import 'angle_viewport.dart';
 import 'sketch_mesh.dart';
 import 'sketch_pad.dart';
 
-void main() => runApp(const FlutterAngleFixApp());
+void main() => runApp(const PocketModelerApp());
 
-class FlutterAngleFixApp extends StatelessWidget {
-  const FlutterAngleFixApp({super.key});
+class PocketModelerApp extends StatelessWidget {
+  const PocketModelerApp({super.key});
 
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
-    title: 'Flutter Angle Fix',
+    title: 'Pocket Modeler',
     theme: ThemeData(
       colorScheme: ColorScheme.fromSeed(
         seedColor: const Color(0xff54e6b3),
@@ -93,7 +93,7 @@ class _WorkbenchState extends State<_Workbench> {
     try {
       final path = await FilePicker.platform.saveFile(
         dialogTitle: 'Export 3D object',
-        fileName: 'flutter-angle-fix.obj',
+        fileName: 'pocket-model.obj',
         bytes: Uint8List.fromList(utf8.encode(mesh.toObj(_depth))),
       );
       if (mounted && path != null && path.isNotEmpty) {
@@ -116,7 +116,7 @@ class _WorkbenchState extends State<_Workbench> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Flutter Angle Fix')),
+      appBar: AppBar(title: const Text('Pocket Modeler')),
       body: SafeArea(
         top: false,
         child: Center(
