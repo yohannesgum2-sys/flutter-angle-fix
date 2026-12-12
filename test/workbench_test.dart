@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pocket_modeler/main.dart';
-import 'package:pocket_modeler/sketch_pad.dart';
+import 'package:flutter_angle_fix/main.dart';
+import 'package:flutter_angle_fix/sketch_pad.dart';
 
 void main() {
   testWidgets('A drawn outline opens model controls and can be cleared', (tester) async {
-    await tester.pumpWidget(const PocketModelerApp());
+    await tester.pumpWidget(const FlutterAngleFixApp());
     final extrude = find.widgetWithText(FilledButton, 'Extrude sketch');
     expect(tester.widget<FilledButton>(extrude).onPressed, isNull);
 

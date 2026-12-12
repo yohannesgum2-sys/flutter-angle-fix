@@ -127,7 +127,7 @@ class _AngleViewportState extends State<AngleViewport> with WidgetsBindingObserv
   }
 
   void _showError(Object error) {
-    debugPrint('Pocket Modeler renderer: $error');
+    debugPrint('Flutter Angle Fix renderer: $error');
     if (mounted) setState(() => _failure = error);
   }
 

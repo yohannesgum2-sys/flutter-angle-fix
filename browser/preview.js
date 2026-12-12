@@ -12,7 +12,7 @@
   const depth = $('depth');
   const reset = $('reset');
   const save = $('export');
-  const geometry = globalThis.pocketModeler;
+  const geometry = globalThis.flutterAngleFix;
   const ink = sketch.getContext('2d');
 
   function status(element, message = '', isError = false) {
@@ -202,7 +202,7 @@
     const url = URL.createObjectURL(file);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'pocket-model.obj';
+    link.download = 'flutter-angle-fix.obj';
     document.body.append(link);
     link.click();
     link.remove();

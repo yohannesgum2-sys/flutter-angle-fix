@@ -4,7 +4,7 @@ import 'dart:js_interop';
 import '../lib/model_shaders.dart';
 import '../lib/sketch_mesh.dart';
 
-@JS('pocketModeler')
+@JS('flutterAngleFix')
 external set _browserApi(_BrowserApi api);
 
 extension type _BrowserApi._(JSObject _) implements JSObject {

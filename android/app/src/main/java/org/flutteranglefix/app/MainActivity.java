@@ -1,4 +1,4 @@
-package org.pocketmodeler.app;
+package org.flutteranglefix.app;
 
 import io.flutter.embedding.android.FlutterActivity;
 

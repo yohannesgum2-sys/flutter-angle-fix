@@ -1,5 +1,5 @@
-name: pocket_modeler
-description: Draw, extrude, and export 3D objects on Android with Flutter ANGLE.
+name: flutter_angle_fix
+description: Android ANGLE startup fallback with a sketch-to-3D demo.
 publish_to: none
 version: 0.1.0+1
 
