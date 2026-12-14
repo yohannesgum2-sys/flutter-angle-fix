@@ -30,7 +30,7 @@ Pocket Modeler is my small drawing app. Sketch a shape, give it depth, and save 
 
 Clone or download this repo and open `browser/index.html` in Edge or Chrome. There's nothing to install. Draw one outline with your finger or mouse, or hit **Try a sample** if you just want to see it work.
 
-Click **Extrude sketch**, drag to look around the model, and use the **Depth** slider to make it thicker or thinner. **Download OBJ** saves a file Blender can open via **File → Import → Wavefront (.obj)**.
+Click **Extrude sketch**, then **Sculpt shape** to reshape the outline with **Push**, **Pull**, and **Smooth** brushes. Adjust the brush size, then finish sculpting to return to the 3D preview. Drag to look around the model, and use **Depth** to make it thicker or thinner. **Download OBJ** saves the sculpted shape for Blender via **File → Import → Wavefront (.obj)**.
 
 If you prefer a localhost link and have Python installed, run this from the repo folder:
 
@@ -40,7 +40,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory browser
 
 Then open [http://127.0.0.1:8000/](http://127.0.0.1:8000/).
 
-It's a small prototype: one closed outline at a time. Concave shapes work, and the app will tell you if your outline crosses itself.
+It's a small prototype: one closed outline at a time. Sculpting edits that outline, and strokes that would make it cross itself are rejected.
 
 ### Run on Android
 

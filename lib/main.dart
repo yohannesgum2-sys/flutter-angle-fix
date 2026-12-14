@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import 'angle_viewport.dart';
+import 'sculpt_pad.dart';
 import 'sketch_mesh.dart';
 import 'sketch_pad.dart';
 
@@ -54,6 +55,9 @@ class _WorkbenchState extends State<_Workbench> {
   double _depth = 0.65;
   bool _openedModel = false;
   bool _saving = false;
+  bool _sculpting = false;
+  SculptTool _sculptTool = SculptTool.push;
+  double _brushSize = 0.12;
 
   void _acceptOutline(List<SketchPoint> points) {
     SketchMesh? mesh;
@@ -72,6 +76,22 @@ class _WorkbenchState extends State<_Workbench> {
     });
   }
 
+  void _acceptSculptedOutline(List<SketchPoint> points) {
+    try {
+      final mesh = SketchMesh.fromOutline([
+        for (final point in points) (x: point.x, y: 1 - point.y),
+      ]);
+      setState(() {
+        _outline = points;
+        _mesh = mesh;
+        _outlineError = null;
+      });
+    } on FormatException catch (error) {
+      _notify('That brush stroke would cross the outline. Try a smaller stroke.');
+      debugPrint('Rejected sculpt stroke: ${error.message}');
+    }
+  }
+
   void _clear() => setState(() {
     _outline = const [];
     _mesh = null;
@@ -83,6 +103,7 @@ class _WorkbenchState extends State<_Workbench> {
     setState(() {
       _step = step;
       _openedModel = _openedModel || step == _Step.model;
+      if (step == _Step.sketch) _sculpting = false;
     });
   }
 
@@ -192,16 +213,61 @@ class _WorkbenchState extends State<_Workbench> {
                         ),
                         if (_openedModel)
                           _Pane(
-                            instructions: 'Drag to orbit. Pinch to zoom.',
-                            workspace: AngleViewport(
-                              mesh: _mesh,
-                              depth: _depth,
-                              active: _step == _Step.model,
-                            ),
+                            instructions: _sculpting
+                                ? 'Brush the outline to push, pull, or smooth its shape.'
+                                : 'Drag to orbit. Pinch to zoom.',
+                            workspace: _sculpting
+                                ? SculptPad(
+                                    outline: _outline,
+                                    tool: _sculptTool,
+                                    brushSize: _brushSize,
+                                    onSculpt: _acceptSculptedOutline,
+                                  )
+                                : AngleViewport(
+                                    mesh: _mesh,
+                                    depth: _depth,
+                                    active: _step == _Step.model,
+                                  ),
                             controls: Column(
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
+                                if (_sculpting) ...[
+                                  SegmentedButton<SculptTool>(
+                                    segments: const [
+                                      ButtonSegment(value: SculptTool.push, label: Text('Push'), icon: Icon(Icons.open_with)),
+                                      ButtonSegment(value: SculptTool.pull, label: Text('Pull'), icon: Icon(Icons.compress)),
+                                      ButtonSegment(value: SculptTool.smooth, label: Text('Smooth'), icon: Icon(Icons.blur_on)),
+                                    ],
+                                    selected: {_sculptTool},
+                                    onSelectionChanged: (selection) => setState(() => _sculptTool = selection.single),
+                                  ),
+                                  Row(
+                                    children: [
+                                      const Text('Brush'),
+                                      Expanded(
+                                        child: Slider(
+                                          value: _brushSize,
+                                          min: 0.04,
+                                          max: 0.24,
+                                          onChanged: (value) => setState(() => _brushSize = value),
+                                        ),
+                                      ),
+                                      Text('${(_brushSize * 100).round()}%'),
+                                    ],
+                                  ),
+                                  FilledButton.tonalIcon(
+                                    onPressed: () => setState(() => _sculpting = false),
+                                    icon: const Icon(Icons.check),
+                                    label: const Text('Done sculpting'),
+                                  ),
+                                ] else ...[
+                                  OutlinedButton.icon(
+                                    onPressed: _mesh == null ? null : () => setState(() => _sculpting = true),
+                                    icon: const Icon(Icons.brush_outlined),
+                                    label: const Text('Sculpt shape'),
+                                  ),
+                                ],
                                 Row(
                                   children: [
                                     const Text('Depth'),

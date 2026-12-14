@@ -37,6 +37,7 @@
       <p id="model-hint">Drag to orbit. Pinch or scroll to zoom.</p>
       <div class="tray">
         <canvas id="viewport" width="640" height="640" tabindex="0" aria-label="3D preview. Arrow keys orbit; plus and minus zoom." aria-describedby="model-hint"></canvas>
+        <canvas id="sculpt-canvas" width="640" height="640" aria-label="Sculpt the model outline" hidden></canvas>
         <div id="model-empty" class="surface-label" aria-hidden="true">Your model will appear here</div>
       </div>
       <p id="model-status" class="status" role="status"></p>
@@ -45,7 +46,20 @@
         <input id="depth" type="range" min="0.1" max="2.4" step="0.05" value="0.65" disabled>
         <output id="depth-value" for="depth">0.65</output>
       </div>
+      <div id="sculpt-tools" class="sculpt-tools" hidden>
+        <div class="buttons" aria-label="Sculpt brush">
+          <button type="button" data-tool="push" aria-pressed="true">Push</button>
+          <button type="button" data-tool="pull" aria-pressed="false">Pull</button>
+          <button type="button" data-tool="smooth" aria-pressed="false">Smooth</button>
+        </div>
+        <label class="depth-control" for="brush-size">Brush size
+          <input id="brush-size" type="range" min="4" max="24" value="12">
+          <output id="brush-value">12%</output>
+        </label>
+      </div>
       <div class="buttons">
+        <button id="sculpt" type="button" disabled>Sculpt shape</button>
+        <button id="done-sculpting" type="button" hidden>Done sculpting</button>
         <button id="reset" type="button" disabled>Reset view</button>
         <button id="export" type="button" class="primary" disabled>Download OBJ</button>
       </div>

@@ -4,6 +4,13 @@
   const $ = id => document.getElementById(id);
   const sketch = $('sketch');
   const viewport = $('viewport');
+  const sculptCanvas = $('sculpt-canvas');
+  const sculptInk = sculptCanvas.getContext('2d');
+  const sculptButton = $('sculpt');
+  const doneSculpting = $('done-sculpting');
+  const sculptTools = $('sculpt-tools');
+  const brushSize = $('brush-size');
+  const brushValue = $('brush-value');
   const sketchStatus = $('sketch-status');
   const modelStatus = $('model-status');
   const sample = $('sample');
@@ -36,6 +43,9 @@
   let outlineError = '';
   let renderer;
   let renderError = '';
+  let sculpting = false;
+  let sculptTool = 'push';
+  let sculptStroke = null;
   let frame = 0;
   const home = { yaw: 0.52, pitch: 0.35, distance: 5.5 };
   const camera = { ...home };
@@ -90,6 +100,7 @@
     clear.disabled = outline.length === 0;
     extrude.disabled = !draftMesh || !!stroke;
     depth.disabled = save.disabled = !activeMesh;
+    sculptButton.disabled = !activeMesh;
     reset.disabled = !activeMesh || !renderer;
     $('model-empty').hidden = !!activeMesh && !!renderer;
     $('model-empty').textContent = activeMesh && renderError
@@ -117,7 +128,120 @@
     controls();
     paintSketch();
     renderSoon();
+    sculpting = false;
+    updateSculptMode();
   }
+
+  function updateSculptMode() {
+    sculptCanvas.hidden = !sculpting;
+    viewport.hidden = sculpting;
+    sculptTools.hidden = !sculpting;
+    doneSculpting.hidden = !sculpting;
+    sculptButton.hidden = sculpting;
+    if (sculpting) paintSculpt(outline, null);
+  }
+
+  function paintSculpt(points, brush) {
+    const width = sculptCanvas.width, height = sculptCanvas.height;
+    sculptInk.fillStyle = '#111923';
+    sculptInk.fillRect(0, 0, width, height);
+    sculptInk.strokeStyle = '#2b3a4a';
+    sculptInk.lineWidth = 1;
+    for (let i = 1; i < 16; i++) {
+      const x = width * i / 16, y = height * i / 16;
+      sculptInk.beginPath(); sculptInk.moveTo(x, 0); sculptInk.lineTo(x, height); sculptInk.stroke();
+      sculptInk.beginPath(); sculptInk.moveTo(0, y); sculptInk.lineTo(width, y); sculptInk.stroke();
+    }
+    if (points.length) {
+      sculptInk.beginPath();
+      sculptInk.moveTo(points[0][0] * width, points[0][1] * height);
+      for (const point of points.slice(1)) sculptInk.lineTo(point[0] * width, point[1] * height);
+      sculptInk.closePath();
+      sculptInk.fillStyle = '#63e5b526'; sculptInk.fill();
+      sculptInk.strokeStyle = '#63e5b5'; sculptInk.lineWidth = 3; sculptInk.stroke();
+    }
+    if (brush) {
+      const radius = Number(brushSize.value) / 100 * Math.min(width, height);
+      sculptInk.beginPath(); sculptInk.arc(brush[0] * width, brush[1] * height, radius, 0, 2 * Math.PI);
+      sculptInk.fillStyle = '#63e5b51a'; sculptInk.fill();
+      sculptInk.strokeStyle = '#63e5b5'; sculptInk.lineWidth = 2; sculptInk.stroke();
+    }
+  }
+
+  function sculptAt(points, brush) {
+    const radius = Number(brushSize.value) / 100;
+    const center = points.reduce((sum, p) => [sum[0] + p[0] / points.length, sum[1] + p[1] / points.length], [0, 0]);
+    return points.map((point, i) => {
+      const dx = point[0] - brush[0], dy = point[1] - brush[1];
+      const distance = Math.hypot(dx, dy);
+      if (distance >= radius) return point;
+      const falloff = 1 - distance / radius, weight = falloff * falloff * 0.13;
+      if (sculptTool === 'smooth') {
+        const prev = points[(i - 1 + points.length) % points.length];
+        const next = points[(i + 1) % points.length];
+        return [point[0] + ((prev[0] + next[0]) / 2 - point[0]) * weight * 5,
+          point[1] + ((prev[1] + next[1]) / 2 - point[1]) * weight * 5];
+      }
+      const length = Math.hypot(point[0] - center[0], point[1] - center[1]);
+      if (length < 1e-6) return point;
+      const direction = sculptTool === 'push' ? 1 : -1;
+      return [point[0] + direction * (point[0] - center[0]) / length * weight,
+        point[1] + direction * (point[1] - center[1]) / length * weight];
+    });
+  }
+
+  function sculptPoint(event) {
+    const bounds = sculptCanvas.getBoundingClientRect();
+    return [clamp((event.clientX - bounds.left) / bounds.width, 0, 1),
+      clamp((event.clientY - bounds.top) / bounds.height, 0, 1)];
+  }
+
+  sculptButton.addEventListener('click', () => {
+    if (!activeMesh) return;
+    sculpting = true;
+    updateSculptMode();
+  });
+  doneSculpting.addEventListener('click', () => { sculpting = false; updateSculptMode(); });
+  document.querySelectorAll('[data-tool]').forEach(button => button.addEventListener('click', () => {
+    sculptTool = button.dataset.tool;
+    document.querySelectorAll('[data-tool]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  }));
+  brushSize.addEventListener('input', () => {
+    brushValue.value = `${brushSize.value}%`;
+    if (sculpting) paintSculpt(outline, null);
+  });
+  sculptCanvas.addEventListener('pointerdown', event => {
+    if (!sculpting || sculptStroke || event.button !== 0) return;
+    sculptStroke = { pointer: event.pointerId, points: outline.map(point => [...point]) };
+    sculptCanvas.setPointerCapture(event.pointerId);
+    const brush = sculptPoint(event);
+    sculptStroke.points = sculptAt(sculptStroke.points, brush);
+    paintSculpt(sculptStroke.points, brush);
+  });
+  sculptCanvas.addEventListener('pointermove', event => {
+    if (event.pointerId !== sculptStroke?.pointer) return;
+    const brush = sculptPoint(event);
+    sculptStroke.points = sculptAt(sculptStroke.points, brush);
+    paintSculpt(sculptStroke.points, brush);
+  });
+  function finishSculpt(event, cancelled) {
+    if (event.pointerId !== sculptStroke?.pointer) return;
+    const candidate = sculptStroke.points;
+    sculptStroke = null;
+    if (!cancelled) {
+      const result = geometry.createMesh(JSON.stringify(candidate.flat()));
+      if (result.error) status(modelStatus, 'That stroke crossed the outline. Try a smaller brush.', true);
+      else {
+        outline = candidate;
+        activeMesh = result;
+        status(modelStatus, 'Sculpt applied.');
+        renderSoon();
+      }
+    }
+    paintSculpt(outline, null);
+  }
+  sculptCanvas.addEventListener('pointerup', event => finishSculpt(event, false));
+  sculptCanvas.addEventListener('pointercancel', event => finishSculpt(event, true));
 
   function locate(event, bounds) {
     return [clamp((event.clientX - bounds.left) / bounds.width, 0, 1),

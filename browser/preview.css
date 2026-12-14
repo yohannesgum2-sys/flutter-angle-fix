@@ -32,6 +32,9 @@ main { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)
 .workspace > p { font-size: .9rem; }
 .tray { position: relative; border-radius: .7rem; overflow: hidden; background: #111923; }
 canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; touch-action: none; }
+#sculpt-canvas { cursor: crosshair; }
+#sculpt-canvas[hidden], #sculpt-tools[hidden], #done-sculpting[hidden] { display: none; }
+#viewport[hidden] { display: none; }
 #sketch { cursor: crosshair; }
 #viewport { cursor: grab; }
 #viewport:active { cursor: grabbing; }
@@ -56,6 +59,8 @@ button {
 button:enabled:hover { filter: brightness(1.16); }
 button.primary { margin-left: auto; color: #092e23; background: var(--mint); border-color: transparent; }
 button:disabled { opacity: .42; cursor: default; }
+button[aria-pressed="true"] { color: #092e23; background: var(--mint); border-color: transparent; }
+.sculpt-tools { display: grid; gap: .5rem; }
 .depth-control { display: flex; gap: .65rem; align-items: center; color: var(--muted); font-size: .9rem; }
 .depth-control input { flex: 1; min-width: 0; accent-color: var(--mint); }
 .depth-control output { min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; }
